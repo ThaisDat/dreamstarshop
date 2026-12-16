@@ -1847,6 +1847,120 @@ function getProductMeta(p) {
 }
 
 
+
+/* === v6: DỊCH CÁC CHỮ CÒN LẠI THEO NGÔN NGỮ (nút, modal, voucher, tra cứu đơn) ===
+   22 ngôn ngữ cho các chữ ở thẻ sản phẩm; 10 ngôn ngữ chính (vi, en, ja, ko, zh, zh-TW, th, fr, de, es)
+   cho phần còn lại. Ngôn ngữ chưa có bản dịch sẽ dùng tiếng Anh. */
+const LANG_ORDER=['vi','en','ja','ko','zh','zh-TW','th','fr','de','es','ms','id','fil','hi','it','nl','pt','sv','pl','ru','tr','ar'];
+const XD={};
+function D(k,str){XD[k]=str.split('|');}
+function X(k,vars){
+  const row=XD[k]; if(!row) return k;
+  const i=LANG_ORDER.indexOf(getCountry().lang);
+  let s=(i>=0&&row[i])||row[1]||row[0];
+  if(vars) s=s.replace(/\{(\w+)\}/g,(m,n)=>vars[n]!==undefined?vars[n]:m);
+  return s;
+}
+D("detail","Chi tiết|Details|詳細|상세보기|详情|詳情|รายละเอียด|Détails|Details|Detalles|Butiran|Detail|Mga detalye|विवरण|Dettagli|Details|Detalhes|Detaljer|Szczegóły|Подробнее|Ayrıntılar|التفاصيل");
+D("compare","So sánh|Compare|比較|비교|对比|比較|เปรียบเทียบ|Comparer|Vergleichen|Comparar|Banding|Bandingkan|Ihambing|तुलना करें|Confronta|Vergelijk|Comparar|Jämför|Porównaj|Сравнить|Karşılaştır|مقارنة");
+D("picked","Đã chọn|Selected|選択済み|선택됨|已选|已選|เลือกแล้ว|Sélectionné|Ausgewählt|Seleccionado|Dipilih|Dipilih|Napili|चुना गया|Selezionato|Geselecteerd|Selecionado|Vald|Wybrano|Выбрано|Seçildi|تم الاختيار");
+D("nReviews","{n} đánh giá|{n} reviews|レビュー{n}件|리뷰 {n}개|{n} 条评价|{n} 則評價|{n} รีวิว|{n} avis|{n} Bewertungen|{n} reseñas|{n} ulasan|{n} ulasan|{n} review|{n} समीक्षाएँ|{n} recensioni|{n} beoordelingen|{n} avaliações|{n} omdömen|{n} opinii|{n} отзывов|{n} yorum|{n} تقييم");
+D("bestTag","Ưu đãi tốt nhất lúc này|Best deal right now|今いちばんお得|지금 최고의 혜택|当前最优惠|目前最優惠|ดีลคุ้มที่สุดตอนนี้|Meilleure offre du moment|Bestes Angebot jetzt|Mejor oferta ahora|Tawaran terbaik sekarang|Penawaran terbaik saat ini|Pinakamagandang deal ngayon|अभी की सबसे अच्छी डील|Migliore offerta ora|Beste deal nu|Melhor oferta agora|Bästa erbjudandet just nu|Najlepsza oferta teraz|Лучшее предложение сейчас|Şu an en iyi fırsat|أفضل عرض الآن");
+D("off","Giảm|Save|割引|할인|优惠|優惠|ลด|Remise|Rabatt|Descuento|Diskaun|Diskon|Diskwento|छूट|Sconto|Korting|Desconto|Rabatt|Zniżka|Скидка|İndirim|خصم");
+D("only","Chỉ|Only|特価|단|仅|僅|เพียง|Seulement|Nur|Solo|Hanya|Hanya|Sa halagang|सिर्फ़|Solo|Slechts|Apenas|Endast|Tylko|Всего|Sadece|فقط");
+D("save","Tiết kiệm|You save|節約額|절약|节省|節省|ประหยัด|Économie|Ersparnis|Ahorras|Jimat|Hemat|Matitipid|बचत|Risparmi|Je bespaart|Economize|Du sparar|Oszczędzasz|Экономия|Tasarruf|توفّر");
+D("compareNow","So sánh ngay ({n})|Compare now ({n})|今すぐ比較 ({n})|지금 비교 ({n})|立即对比 ({n})|立即比較 ({n})|เปรียบเทียบเลย ({n})|Comparer ({n})|Jetzt vergleichen ({n})|Comparar ({n})");
+D("pickMore","Chọn thêm 1 mẫu ({n}/3)|Pick 1 more ({n}/3)|あと1つ選択 ({n}/3)|1개 더 선택 ({n}/3)|再选 1 款 ({n}/3)|再選 1 款 ({n}/3)|เลือกเพิ่ม 1 รุ่น ({n}/3)|Choisissez-en 1 de plus ({n}/3)|Noch 1 wählen ({n}/3)|Elige 1 más ({n}/3)");
+D("cmpClear","Xóa chọn|Clear|選択解除|선택 해제|清除|清除|ล้างที่เลือก|Effacer|Leeren|Borrar");
+D("cmpMax","Bạn chỉ có thể chọn tối đa 3 mẫu đèn để so sánh cùng lúc.|You can compare up to 3 lamps at a time.|比較できるのは最大3つまでです。|최대 3개까지 비교할 수 있어요.|最多同时对比 3 款灯。|最多同時比較 3 款燈。|เปรียบเทียบได้สูงสุด 3 รุ่นพร้อมกัน|Vous pouvez comparer 3 lampes au maximum.|Sie können höchstens 3 Lampen vergleichen.|Puedes comparar un máximo de 3 lámparas.");
+D("cmpTitle","⚖️ So sánh thông số đèn chiếu sao|⚖️ Compare star projector specs|⚖️ 星空プロジェクターのスペック比較|⚖️ 별빛 프로젝터 사양 비교|⚖️ 星空投影灯参数对比|⚖️ 星空投影燈規格比較|⚖️ เปรียบเทียบสเปกโคมไฟโปรเจกเตอร์ดาว|⚖️ Comparer les caractéristiques|⚖️ Technische Daten vergleichen|⚖️ Comparar especificaciones");
+D("cmpImgName","Hình ảnh & Tên|Image & Name|画像と商品名|이미지 및 이름|图片与名称|圖片與名稱|รูปภาพและชื่อ|Image et nom|Bild & Name|Imagen y nombre");
+D("cmpRating","Đánh giá|Rating|評価|평점|评分|評分|คะแนน|Note|Bewertung|Valoración");
+D("cmpPrice","Giá từ|Price from|価格|가격|价格|價格|ราคา|Prix à partir de|Preis ab|Precio desde");
+D("cmpBest","(Tốt nhất)|(Best)|（最安）|(최저가)|（最低价）|（最低價）|(ดีที่สุด)|(Meilleur)|(Bester)|(Mejor)");
+D("specCoverage","Diện tích chiếu|Coverage area|投影範囲|투사 면적|投射面积|投射面積|พื้นที่ฉาย|Surface couverte|Projektionsfläche|Área de proyección");
+D("specRotation","Góc xoay|Rotation|回転角度|회전 각도|旋转角度|旋轉角度|มุมหมุน|Rotation|Drehwinkel|Giro");
+D("specPower","Nguồn điện|Power|電源|전원|供电|供電|แหล่งจ่ายไฟ|Alimentation|Stromversorgung|Alimentación");
+D("specRemote","Điều khiển từ xa|Remote control|リモコン|리모컨|遥控|遙控|รีโมต|Télécommande|Fernbedienung|Mando a distancia");
+D("specTimer","Hẹn giờ tắt|Auto-off timer|オフタイマー|자동 꺼짐 타이머|定时关闭|定時關閉|ตั้งเวลาปิด|Minuterie d'arrêt|Abschalt-Timer|Temporizador");
+D("specModes","Hiệu ứng ánh sáng|Light effects|ライトエフェクト|조명 효과|灯光效果|燈光效果|เอฟเฟกต์แสง|Effets lumineux|Lichteffekte|Efectos de luz");
+D("specCtrlTimer","Điều khiển & Hẹn giờ|Remote & Timer|リモコンとタイマー|리모컨 및 타이머|遥控与定时|遙控與定時|รีโมตและตั้งเวลา|Télécommande et minuterie|Fernbedienung & Timer|Mando y temporizador");
+D("action","Thao tác|Action|操作|작업|操作|操作|การดำเนินการ|Action|Aktion|Acción");
+D("chooseType","Chọn loại|Choose|選ぶ|선택|选择|選擇|เลือก|Choisir|Auswählen|Elegir");
+D("pickVariant","Chọn phiên bản / phân loại:|Choose a version / type:|バージョン／タイプを選択:|버전 / 종류 선택:|选择版本 / 类型：|選擇版本 / 類型：|เลือกรุ่น / ประเภท:|Choisissez une version :|Version / Typ wählen:|Elige versión / tipo:");
+D("defaultV","Mặc định|Default|標準|기본|默认|預設|ค่าเริ่มต้น|Par défaut|Standard|Predeterminado");
+D("buyerReviews","⭐ Đánh giá từ người mua ({a}/5 · {n} nhận xét)|⭐ Buyer reviews ({a}/5 · {n})|⭐ 購入者レビュー ({a}/5 · {n}件)|⭐ 구매자 리뷰 ({a}/5 · {n}개)|⭐ 买家评价 ({a}/5 · {n} 条)|⭐ 買家評價 ({a}/5 · {n} 則)|⭐ รีวิวจากผู้ซื้อ ({a}/5 · {n})|⭐ Avis des acheteurs ({a}/5 · {n})|⭐ Käuferbewertungen ({a}/5 · {n})|⭐ Opiniones ({a}/5 · {n})");
+D("writeReview","✍️ Viết đánh giá của bạn|✍️ Write your review|✍️ レビューを書く|✍️ 리뷰 작성|✍️ 写评价|✍️ 寫評價|✍️ เขียนรีวิวของคุณ|✍️ Écrire un avis|✍️ Bewertung schreiben|✍️ Escribe tu reseña");
+D("revNamePh","Tên của bạn (ví dụ: Lan Anh)|Your name (e.g. Anna)|お名前（例：さくら）|이름 (예: 민지)|你的名字（如：小美）|你的名字（如：小美）|ชื่อของคุณ (เช่น แอนนา)|Votre nom (ex. Anna)|Ihr Name (z. B. Anna)|Tu nombre (p. ej. Ana)");
+D("revTextPh","Chia sẻ cảm nhận về độ sáng, góc chiếu, độ bền...|Share your thoughts on brightness, angle, durability...|明るさ・角度・耐久性などの感想を書いてください…|밝기, 투사 각도, 내구성 등에 대한 후기를 남겨주세요...|分享亮度、投射角度、耐用度等使用感受…|分享亮度、投射角度、耐用度等使用感受…|แชร์ความรู้สึกเรื่องความสว่าง มุมฉาย ความทนทาน...|Partagez votre avis sur la luminosité, l'angle, la durabilité...|Teilen Sie Ihre Meinung zu Helligkeit, Winkel, Haltbarkeit...|Cuéntanos sobre el brillo, el ángulo, la durabilidad...");
+D("sendReview","Gửi đánh giá|Submit review|レビューを送信|리뷰 등록|提交评价|提交評價|ส่งรีวิว|Envoyer l'avis|Bewertung senden|Enviar reseña");
+D("anon","Khách hàng ẩn danh|Anonymous customer|匿名のお客様|익명 고객|匿名顾客|匿名顧客|ลูกค้าไม่ระบุชื่อ|Client anonyme|Anonymer Kunde|Cliente anónimo");
+D("needText","Vui lòng nhập nội dung nhận xét của bạn nhé!|Please write your review first.|レビュー内容を入力してください。|리뷰 내용을 입력해 주세요.|请先填写评价内容。|請先填寫評價內容。|กรุณาเขียนรีวิวก่อนนะ|Veuillez saisir votre avis.|Bitte schreiben Sie zuerst Ihre Bewertung.|Escribe tu reseña primero.");
+D("vDREAM10","Giảm 10% (tối đa {m})|10% off (max {m})|10%オフ（最大{m}）|10% 할인 (최대 {m})|减 10%（最高 {m}）|減 10%（最高 {m}）|ลด 10% (สูงสุด {m})|10 % de remise (max {m})|10 % Rabatt (max. {m})|10 % de descuento (máx. {m})");
+D("vDREAM15","Giảm 15% đơn từ {m}|15% off orders from {m}|{m}以上のご注文で15%オフ|{m} 이상 주문 시 15% 할인|满 {m} 减 15%|滿 {m} 減 15%|ลด 15% เมื่อสั่งครบ {m}|15 % dès {m} d'achat|15 % Rabatt ab {m}|15 % de descuento desde {m}");
+D("vGIAM20K","Giảm thẳng {d} đơn từ {m}|{d} off orders from {m}|{m}以上のご注文で{d}引き|{m} 이상 주문 시 {d} 할인|满 {m} 立减 {d}|滿 {m} 立減 {d}|ลดทันที {d} เมื่อสั่งครบ {m}|{d} de remise dès {m}|{d} Rabatt ab {m}|{d} de descuento desde {m}");
+D("vFREESHIP","Miễn phí ship Tiêu chuẩn|Free Standard shipping|通常配送が送料無料|일반 배송 무료|标准配送免运费|標準配送免運費|ส่งมาตรฐานฟรี|Livraison standard gratuite|Gratis Standardversand|Envío estándar gratis");
+D("vEmpty","Vui lòng nhập mã giảm giá.|Please enter a voucher code.|クーポンコードを入力してください。|쿠폰 코드를 입력해 주세요.|请输入优惠码。|請輸入優惠碼。|กรุณากรอกโค้ดส่วนลด|Veuillez saisir un code promo.|Bitte Gutscheincode eingeben.|Introduce un código de descuento.");
+D("vInvalid","Mã “{c}” không hợp lệ hoặc đã hết hạn.|Code “{c}” is invalid or expired.|コード「{c}」は無効か期限切れです。|“{c}” 코드는 유효하지 않거나 만료되었어요.|优惠码“{c}”无效或已过期。|優惠碼「{c}」無效或已過期。|โค้ด “{c}” ไม่ถูกต้องหรือหมดอายุ|Le code « {c} » est invalide ou expiré.|Der Code „{c}“ ist ungültig oder abgelaufen.|El código “{c}” no es válido o ha caducado.");
+D("vMin","Mã {c} áp dụng cho đơn từ {m} trở lên.|Code {c} applies to orders of {m} or more.|コード {c} は{m}以上のご注文で使えます。|{c} 코드는 {m} 이상 주문에 적용돼요.|优惠码 {c} 适用于满 {m} 的订单。|優惠碼 {c} 適用於滿 {m} 的訂單。|โค้ด {c} ใช้ได้เมื่อสั่งครบ {m} ขึ้นไป|Le code {c} s'applique dès {m} d'achat.|Code {c} gilt ab einem Bestellwert von {m}.|El código {c} se aplica a pedidos desde {m}.");
+D("vApplied","✓ Đã áp dụng mã {c}: {l}|✓ Code {c} applied: {l}|✓ コード {c} を適用しました: {l}|✓ {c} 코드 적용됨: {l}|✓ 已使用优惠码 {c}：{l}|✓ 已使用優惠碼 {c}：{l}|✓ ใช้โค้ด {c} แล้ว: {l}|✓ Code {c} appliqué : {l}|✓ Code {c} angewendet: {l}|✓ Código {c} aplicado: {l}");
+D("vDropped","Mã {c} cần đơn tối thiểu {m} (đã tạm gỡ).|Code {c} needs a minimum order of {m} (removed for now).|コード {c} は最低注文額 {m} が必要です（一時的に解除しました）。|{c} 코드는 최소 주문 금액 {m}이 필요해요 (임시 해제됨).|优惠码 {c} 需满 {m}（已暂时取消）。|優惠碼 {c} 需滿 {m}（已暫時取消）。|โค้ด {c} ต้องสั่งขั้นต่ำ {m} (ถอดออกชั่วคราว)|Le code {c} exige un minimum de {m} (retiré).|Code {c} erfordert mindestens {m} (vorübergehend entfernt).|El código {c} requiere un mínimo de {m} (retirado).");
+D("vTitle","🎟️ Mã giảm giá / Voucher ưu đãi|🎟️ Voucher / discount code|🎟️ クーポン / 割引コード|🎟️ 쿠폰 / 할인 코드|🎟️ 优惠券 / 折扣码|🎟️ 優惠券 / 折扣碼|🎟️ คูปอง / โค้ดส่วนลด|🎟️ Code promo / bon de réduction|🎟️ Gutschein / Rabattcode|🎟️ Cupón / código de descuento");
+D("vInputPh","Nhập mã (VD: DREAM10, DREAM15, FREESHIP)|Enter code (e.g. DREAM10, FREESHIP)|コードを入力（例: DREAM10, FREESHIP）|코드 입력 (예: DREAM10, FREESHIP)|输入优惠码（如 DREAM10、FREESHIP）|輸入優惠碼（如 DREAM10、FREESHIP）|กรอกโค้ด (เช่น DREAM10, FREESHIP)|Saisir le code (ex. DREAM10, FREESHIP)|Code eingeben (z. B. DREAM10, FREESHIP)|Introduce el código (p. ej. DREAM10, FREESHIP)");
+D("vRemove","Gỡ mã|Remove|解除|해제|取消|取消|ยกเลิกโค้ด|Retirer|Entfernen|Quitar");
+D("vApply","Áp dụng|Apply|適用|적용|使用|使用|ใช้โค้ด|Appliquer|Anwenden|Aplicar");
+D("vDiscLine","Ưu đãi voucher ({c})|Voucher discount ({c})|クーポン割引 ({c})|쿠폰 할인 ({c})|优惠券折扣 ({c})|優惠券折扣 ({c})|ส่วนลดคูปอง ({c})|Réduction bon ({c})|Gutschein-Rabatt ({c})|Descuento cupón ({c})");
+D("vSaved","Đã giảm {d} ({c})|Saved {d} ({c})|{d} 割引 ({c})|{d} 할인 ({c})|已减 {d} ({c})|已減 {d} ({c})|ลดไปแล้ว {d} ({c})|{d} économisés ({c})|{d} gespart ({c})|Ahorro de {d} ({c})");
+D("trackBtn","📦 Theo dõi trạng thái đơn {c}|📦 Track order {c}|📦 注文 {c} の状況を確認|📦 주문 {c} 배송 조회|📦 查看订单 {c} 状态|📦 查看訂單 {c} 狀態|📦 ติดตามคำสั่งซื้อ {c}|📦 Suivre la commande {c}|📦 Bestellung {c} verfolgen|📦 Seguir el pedido {c}");
+D("bestVOk","✅ Bạn đang dùng ưu đãi tốt nhất cho đơn này: <b>{c}</b> (tiết kiệm {s})|✅ You're using the best deal for this order: <b>{c}</b> (save {s})|✅ この注文で最もお得なコードを使用中: <b>{c}</b>（{s}お得）|✅ 이 주문에 가장 좋은 혜택을 사용 중: <b>{c}</b> ({s} 절약)|✅ 您正在使用本订单最优惠的方案：<b>{c}</b>（省 {s}）|✅ 您正在使用本訂單最優惠的方案：<b>{c}</b>（省 {s}）|✅ คุณใช้ดีลที่คุ้มที่สุดสำหรับออเดอร์นี้แล้ว: <b>{c}</b> (ประหยัด {s})|✅ Vous utilisez la meilleure offre : <b>{c}</b> (économie {s})|✅ Sie nutzen das beste Angebot: <b>{c}</b> (Ersparnis {s})|✅ Estás usando la mejor oferta: <b>{c}</b> (ahorras {s})");
+D("bestVSug","💡 Gợi ý ưu đãi tốt nhất cho đơn này: <b>{c}</b> · tiết kiệm <b>{s}</b>|💡 Best deal for this order: <b>{c}</b> · save <b>{s}</b>|💡 この注文のおすすめ: <b>{c}</b> · <b>{s}</b>お得|💡 이 주문 추천 혜택: <b>{c}</b> · <b>{s}</b> 절약|💡 推荐本订单最优惠：<b>{c}</b> · 省 <b>{s}</b>|💡 推薦本訂單最優惠：<b>{c}</b> · 省 <b>{s}</b>|💡 แนะนำดีลที่คุ้มที่สุด: <b>{c}</b> · ประหยัด <b>{s}</b>|💡 Meilleure offre : <b>{c}</b> · économie <b>{s}</b>|💡 Bestes Angebot: <b>{c}</b> · Ersparnis <b>{s}</b>|💡 Mejor oferta: <b>{c}</b> · ahorras <b>{s}</b>");
+D("bestVUse","Dùng mã {c}|Use code {c}|{c} を使う|{c} 사용|使用 {c}|使用 {c}|ใช้โค้ด {c}|Utiliser {c}|{c} verwenden|Usar {c}");
+D("bestVNone","💡 Đơn hiện tại chưa đủ điều kiện dùng mã nào.|💡 This order doesn't qualify for any code yet.|💡 現在の注文で使えるコードはまだありません。|💡 현재 주문은 사용 가능한 코드가 없어요.|💡 当前订单暂不满足任何优惠码条件。|💡 目前訂單尚未符合任何優惠碼條件。|💡 ออเดอร์นี้ยังใช้โค้ดไม่ได้|💡 Cette commande n'est éligible à aucun code.|💡 Diese Bestellung erfüllt noch keinen Code.|💡 Este pedido aún no cumple ningún código.");
+D("bestVNext","Mua thêm {g} để dùng mã {c}, tiết kiệm {s}.|Add {g} more to use code {c} and save {s}.|あと{g}で {c} が使えて {s}お得です。|{g} 더 담으면 {c} 사용, {s} 절약.|再买 {g} 即可用 {c}，省 {s}。|再買 {g} 即可用 {c}，省 {s}。|ซื้อเพิ่ม {g} เพื่อใช้โค้ด {c} ประหยัด {s}|Ajoutez {g} pour utiliser {c} et économiser {s}.|Noch {g} für Code {c} – Ersparnis {s}.|Añade {g} más para usar {c} y ahorrar {s}.");
+D("trackTitle","📦 Tra cứu trạng thái đơn hàng|📦 Track your order|📦 注文状況の確認|📦 주문 조회|📦 订单状态查询|📦 訂單狀態查詢|📦 ติดตามสถานะคำสั่งซื้อ|📦 Suivi de commande|📦 Bestellung verfolgen|📦 Seguimiento del pedido");
+D("trackPh","Nhập mã đơn (ví dụ: DS888999)|Enter order code (e.g. DS888999)|注文番号を入力（例: DS888999）|주문번호 입력 (예: DS888999)|输入订单号（如 DS888999）|輸入訂單編號（如 DS888999）|กรอกรหัสคำสั่งซื้อ (เช่น DS888999)|Saisir le n° de commande (ex. DS888999)|Bestellnummer eingeben (z. B. DS888999)|Introduce el n.º de pedido (p. ej. DS888999)");
+D("trackGo","Tra cứu|Search|検索|조회|查询|查詢|ค้นหา|Rechercher|Suchen|Buscar");
+D("trackRecent","Đơn gần đây:|Recent orders:|最近の注文:|최근 주문:|最近订单：|最近訂單：|คำสั่งซื้อล่าสุด:|Commandes récentes :|Letzte Bestellungen:|Pedidos recientes:");
+D("trackNone","Không tìm thấy mã đơn <b>{c}</b>. Bạn có thể thử mã mẫu <b>DS888999</b> hoặc đặt đơn mới trong giỏ hàng.|No order found for <b>{c}</b>. Try the sample code <b>DS888999</b> or place a new order in the cart.|注文 <b>{c}</b> が見つかりません。サンプル <b>DS888999</b> を試すか、カートから新規注文してください。|<b>{c}</b> 주문을 찾을 수 없어요. 샘플 <b>DS888999</b>을 입력하거나 장바구니에서 새로 주문해 보세요.|未找到订单 <b>{c}</b>。可试试示例码 <b>DS888999</b>，或在购物车下新订单。|未找到訂單 <b>{c}</b>。可試試範例碼 <b>DS888999</b>，或在購物車下新訂單。|ไม่พบคำสั่งซื้อ <b>{c}</b> ลองรหัสตัวอย่าง <b>DS888999</b> หรือสั่งใหม่ในตะกร้า|Aucune commande <b>{c}</b>. Essayez le code <b>DS888999</b> ou passez une nouvelle commande.|Keine Bestellung <b>{c}</b> gefunden. Testen Sie <b>DS888999</b> oder bestellen Sie neu.|No se encontró el pedido <b>{c}</b>. Prueba <b>DS888999</b> o haz un pedido nuevo.");
+D("orderCode","MÃ ĐƠN: {c}|ORDER: {c}|注文番号: {c}|주문번호: {c}|订单号：{c}|訂單編號：{c}|รหัสคำสั่งซื้อ: {c}|COMMANDE : {c}|BESTELLUNG: {c}|PEDIDO: {c}");
+D("orderAt","Đặt lúc: {d}|Placed: {d}|注文日時: {d}|주문 시각: {d}|下单时间：{d}|下單時間：{d}|สั่งเมื่อ: {d}|Passée le : {d}|Bestellt am: {d}|Realizado: {d}");
+D("simNext","⏩ Mô phỏng bước tiếp theo|⏩ Simulate next step|⏩ 次のステップを再現|⏩ 다음 단계 시뮬레이션|⏩ 模拟下一步|⏩ 模擬下一步|⏩ จำลองขั้นตอนถัดไป|⏩ Simuler l'étape suivante|⏩ Nächsten Schritt simulieren|⏩ Simular siguiente paso");
+D("lRecipient","Người nhận|Recipient|お届け先|받는 분|收件人|收件人|ผู้รับ|Destinataire|Empfänger|Destinatario");
+D("lAddress","Địa chỉ|Address|住所|주소|地址|地址|ที่อยู่|Adresse|Adresse|Dirección");
+D("lItems","Sản phẩm|Items|商品|상품|商品|商品|สินค้า|Articles|Artikel|Artículos");
+D("lShipPay","Vận chuyển & Thanh toán|Shipping & Payment|配送・お支払い|배송 및 결제|配送与支付|配送與付款|การจัดส่งและชำระเงิน|Livraison et paiement|Versand & Zahlung|Envío y pago");
+D("lVoucherUsed","Mã ưu đãi đã dùng|Code used|使用コード|사용한 코드|已用优惠码|已用優惠碼|โค้ดที่ใช้|Code utilisé|Verwendeter Code|Código usado");
+D("lTotal","Tổng thanh toán|Total|合計|총 결제금액|合计|合計|ยอดชำระ|Total|Gesamt|Total");
+D("s1t","1. Đã xác nhận|1. Confirmed|1. 注文確認済み|1. 주문 확인|1. 已确认|1. 已確認|1. ยืนยันแล้ว|1. Confirmée|1. Bestätigt|1. Confirmado");
+D("s1d","Hệ thống đã tiếp nhận đơn hàng|We received your order|ご注文を受け付けました|주문이 접수되었어요|已收到您的订单|已收到您的訂單|ได้รับคำสั่งซื้อแล้ว|Votre commande est reçue|Ihre Bestellung ist eingegangen|Hemos recibido tu pedido");
+D("s2t","2. Đang đóng gói|2. Packing|2. 梱包中|2. 포장 중|2. 打包中|2. 包裝中|2. กำลังแพ็ก|2. Emballage|2. Wird verpackt|2. Empaquetando");
+D("s2d","Kiểm tra tia laser & chống sốc|Checking laser & shock protection|レーザーと緩衝材を確認|레이저 및 충격 방지 확인|检查激光与防震|檢查雷射與防震|ตรวจเลเซอร์และกันกระแทก|Contrôle laser et protection|Laser- & Stoßschutz-Check|Revisión de láser y protección");
+D("s3t","3. Đang giao hàng|3. Out for delivery|3. 配送中|3. 배송 중|3. 配送中|3. 配送中|3. กำลังจัดส่ง|3. En livraison|3. In Zustellung|3. En reparto");
+D("s3d","Bưu tá đang trên đường giao|The courier is on the way|配達員が向かっています|택배 기사가 배송 중이에요|快递员正在派送|快遞員正在派送|พนักงานกำลังนำส่ง|Le livreur est en route|Der Zusteller ist unterwegs|El repartidor va en camino");
+D("s4t","4. Giao thành công|4. Delivered|4. 配達完了|4. 배송 완료|4. 已送达|4. 已送達|4. จัดส่งสำเร็จ|4. Livrée|4. Zugestellt|4. Entregado");
+D("s4d","Khách đã nhận đèn & hài lòng|Delivered and enjoyed|お届け済み・ご満足いただけました|수령 완료, 만족하셨어요|已签收，使用愉快|已簽收，使用愉快|ลูกค้าได้รับและพึงพอใจ|Reçu et apprécié|Erhalten und zufrieden|Recibido y satisfecho");
+
+const VI2EN={"360° đầu hút nam châm": "360° magnetic head", "Cáp USB 5V / 1A": "USB cable 5V / 1A", "Có (Remote hồng ngoại 5m)": "Yes (5 m IR remote)", "Tự tắt 45 phút / 90 phút": "Auto-off after 45 / 90 min", "8 hiệu ứng tinh vân + sao laser": "8 nebula effects + laser stars", "Tự động xoay tròn 360°": "Auto-rotates 360°", "Cáp USB hoặc 4 pin AAA": "USB cable or 4 AAA batteries", "Không (3 nút bấm trên thân)": "No (3 buttons on the body)", "Chế độ ngủ đêm ánh sáng dịu": "Soft night-sleep mode", "4 màu LED đơn sắc & đa sắc": "4 LED colors, single & multi", "Điều chỉnh góc chiếu 360°": "Adjustable 360° projection angle", "Có (Remote điều chỉnh độ sáng)": "Yes (brightness remote)", "Hẹn giờ tự động 45p / 90p": "Auto timer 45 / 90 min", "7 chế độ cực quang + đèn ngủ trăng": "7 aurora modes + moon night light", "Xoay linh hoạt 360°": "Flexible 360° rotation", "USB 5V tiện lợi": "Convenient USB 5V", "Hỗ trợ điều khiển tiện dụng": "Easy remote control support", "Chế độ ngủ đêm tiết kiệm điện": "Energy-saving night mode", "Nhiều chế độ ánh sáng thư giãn": "Many relaxing light modes", "Bản tiêu chuẩn (Đèn + Remote + Cáp USB)": "Standard (Lamp + Remote + USB cable)", "Bản kèm củ sạc 5V chính hãng": "With genuine 5V charger", "Bản tích hợp loa Bluetooth + Remote": "Bluetooth speaker + Remote edition", "Bản tiêu chuẩn (Dùng cáp USB)": "Standard (USB cable)", "Bản kèm củ sạc USB 5V": "With 5V USB charger", "Combo Quà tặng (Hộp cứng + Thiệp + Củ sạc)": "Gift combo (Rigid box + Card + Charger)", "Bản tiêu chuẩn": "Standard", "Bản kèm củ sạc 5V": "With 5V charger", "Bản loa Bluetooth cao cấp": "Premium Bluetooth speaker edition"};
+const loc=str=>(getCountry().lang==='vi')?str:(VI2EN[str]||str);
+const _getProductMetaBase=getProductMeta;
+getProductMeta=function(p){
+  const m=_getProductMetaBase(p);
+  if(getCountry().lang==='vi') return m;
+  const sp={}; Object.keys(m.specs).forEach(k=>{sp[k]=loc(m.specs[k]);});
+  return {...m,specs:sp,variants:m.variants.map(v=>({...v,name:loc(v.name)}))};
+};
+function vLabel(v){
+  const m=fmt(v.minOrder);
+  if(v.code==='DREAM10') return X('vDREAM10',{m:fmt(v.maxDisc)});
+  if(v.code==='DREAM15') return X('vDREAM15',{m});
+  if(v.code==='GIAM20K') return X('vGIAM20K',{d:fmt(v.val),m});
+  if(v.code==='FREESHIP') return X('vFREESHIP');
+  return v.label;
+}
+function trackSteps(){
+  return [1,2,3,4].map(i=>({title:X('s'+i+'t'),desc:X('s'+i+'d')}));
+}
+
 /* === FIX v4: dịch các nút/banner phụ theo ngôn ngữ === */
 const UIX={
  vi:{off:'Tắt đèn',on:'Bật đèn',track:'Tra cứu đơn',flash:'Ưu đãi phòng ngủ chill · Giảm thêm <b>15%</b> với mã <b>DREAM15</b>',copy:'Sao chép mã',copied:'Đã chép DREAM15'},
@@ -1879,6 +1993,8 @@ function applyExtraLang(){
   const tr=$('#t-trackTx'); if(tr) tr.textContent=u.track;
   const tb=$('#trackOpenBtn'); if(tb) tb.setAttribute('aria-label',u.track);
   const cp=$('#copyFlashCode'); if(cp) cp.textContent='📋 '+u.copy;
+  const cc=$('#cmpClear'); if(cc) cc.textContent=X('cmpClear');
+  if(typeof renderCompareBar==='function') renderCompareBar();
   const nt=$('#nightToggle'); if(nt) nt.textContent=document.body.classList.contains('night-mode')?'☀️ '+u.on:'🌙 '+u.off;
 }
 const _applyLangBase=applyLang;
@@ -1979,14 +2095,14 @@ function applyVoucherCode(rawCode) {
   const code = String(rawCode || '').trim().toUpperCase();
   if (!code) {
     appliedVoucherCode = '';
-    voucherFeedback = { text: 'Vui lòng nhập mã giảm giá.', ok: false };
+    voucherFeedback = { text: X('vEmpty'), ok: false };
     renderCart();
     return;
   }
   const v = VOUCHERS[code];
   if (!v) {
     appliedVoucherCode = '';
-    voucherFeedback = { text: `Mã "${code}" không hợp lệ hoặc đã hết hạn.`, ok: false };
+    voucherFeedback = { text: X('vInvalid', { c: code }), ok: false };
     renderCart();
     return;
   }
@@ -1995,12 +2111,12 @@ function applyVoucherCode(rawCode) {
   entries.forEach(item => subVND += item.qty * item.unitVND);
   if (subVND < v.minOrder) {
     appliedVoucherCode = '';
-    voucherFeedback = { text: `Mã ${code} áp dụng cho đơn từ ${fmt(v.minOrder)} trở lên.`, ok: false };
+    voucherFeedback = { text: X('vMin', { c: code, m: fmt(v.minOrder) }), ok: false };
     renderCart();
     return;
   }
   appliedVoucherCode = code;
-  voucherFeedback = { text: `✓ Đã áp dụng mã ${code}: ${v.label}`, ok: true };
+  voucherFeedback = { text: X('vApplied', { c: code, l: vLabel(v) }), ok: true };
   renderCart();
 }
 
@@ -2056,11 +2172,11 @@ function setDraftStars(n) {
 }
 
 function submitProductReview(code) {
-  const nm = ($('#revName')?.value || '').trim() || 'Khách hàng ẩn danh';
+  const nm = ($('#revName')?.value || '').trim() || X('anon');
   const txt = ($('#revText')?.value || '').trim();
   const vr = $('#revVar')?.value || 'Bản tiêu chuẩn';
   if (!txt) {
-    alert('Vui lòng nhập nội dung nhận xét của bạn nhé!');
+    alert(X('needText'));
     return;
   }
   const today = new Date();
@@ -2106,7 +2222,7 @@ function toggleCompare(pid) {
     compareIds = compareIds.filter(id => id !== pid);
   } else {
     if (compareIds.length >= 3) {
-      alert('Bạn chỉ có thể chọn tối đa 3 mẫu đèn để so sánh cùng lúc.');
+      alert(X('cmpMax'));
       return;
     }
     compareIds.push(pid);
@@ -2125,8 +2241,8 @@ function renderCompareBar() {
     return `<span class="cmp-pill">${esc(getProductName(p))} <button type="button" onclick="toggleCompare('${id}')">✕</button></span>`;
   }).join('');
   openBtn.textContent = compareIds.length >= 2
-    ? `So sánh ngay (${compareIds.length})`
-    : `Chọn thêm 1 mẫu (${compareIds.length}/3)`;
+    ? X('compareNow', { n: compareIds.length })
+    : X('pickMore', { n: compareIds.length });
   openBtn.disabled = compareIds.length < 2;
   openBtn.style.opacity = compareIds.length < 2 ? '0.6' : '1';
 }
@@ -2136,20 +2252,20 @@ function openCompareModal() {
   if (items.length < 2) return;
   const minPrice = Math.min(...items.map(x => x.price));
   const rows = [
-    ['Hình ảnh & Tên', p => `<strong>${esc(getProductName(p))}</strong><div class="code">${esc(p.code||'')}</div>`],
-    ['Đánh giá', p => { const r = getRatingSummary(p.code); return `★ ${r.avg} (${r.count} đánh giá)`; }],
-    ['Giá từ', p => `<span class="${p.price===minPrice?'cmp-best':''}">${esc(fmt(p.price))}${p.price===minPrice?' (Tốt nhất)':''}</span>`],
-    ['Diện tích chiếu', p => esc(getProductMeta(p).specs.coverage)],
-    ['Góc xoay', p => esc(getProductMeta(p).specs.rotation)],
-    ['Nguồn điện', p => esc(getProductMeta(p).specs.power)],
-    ['Điều khiển từ xa', p => esc(getProductMeta(p).specs.remote)],
-    ['Hẹn giờ tắt', p => esc(getProductMeta(p).specs.timer)],
-    ['Hiệu ứng ánh sáng', p => esc(getProductMeta(p).specs.modes)],
-    ['Thao tác', p => `<button type="button" class="btn" style="padding:8px 12px;min-height:36px;font-size:.82rem" onclick="closeModal('#cmpModal');openProductModal('${p.id}')">Chọn loại</button>`]
+    [X('cmpImgName'), p => `<strong>${esc(getProductName(p))}</strong><div class="code">${esc(p.code||'')}</div>`],
+    [X('cmpRating'), p => { const r = getRatingSummary(p.code); return `★ ${r.avg} (${esc(X('nReviews', { n: r.count }))})`; }],
+    [X('cmpPrice'), p => `<span class="${p.price===minPrice?'cmp-best':''}">${esc(fmt(p.price))}${p.price===minPrice?' ' + X('cmpBest'):''}</span>`],
+    [X('specCoverage'), p => esc(getProductMeta(p).specs.coverage)],
+    [X('specRotation'), p => esc(getProductMeta(p).specs.rotation)],
+    [X('specPower'), p => esc(getProductMeta(p).specs.power)],
+    [X('specRemote'), p => esc(getProductMeta(p).specs.remote)],
+    [X('specTimer'), p => esc(getProductMeta(p).specs.timer)],
+    [X('specModes'), p => esc(getProductMeta(p).specs.modes)],
+    [X('action'), p => `<button type="button" class="btn" style="padding:8px 12px;min-height:36px;font-size:.82rem" onclick="closeModal('#cmpModal');openProductModal('${p.id}')">${esc(X('chooseType'))}</button>`]
   ];
   $('#cmpContent').innerHTML = `
     <div class="ds-mhead">
-      <h3 style="margin:0">⚖️ So sánh thông số đèn chiếu sao</h3>
+      <h3 style="margin:0">${esc(X('cmpTitle'))}</h3>
       <button type="button" class="ds-close" onclick="closeModal('#cmpModal')">✕</button>
     </div>
     <div class="cmp-table-wrap">
@@ -2200,7 +2316,7 @@ function renderProductModal() {
   $('#pdContent').innerHTML = `
     <div class="ds-mhead">
       <div>
-        <div class="code">${esc(t('code'))} ${esc(p.code || '')} · <span style="color:#d97706">★ ${revSum.avg} (${revSum.count} đánh giá)</span></div>
+        <div class="code">${esc(t('code'))} ${esc(p.code || '')} · <span style="color:#d97706">★ ${revSum.avg} (${esc(X('nReviews', { n: revSum.count }))})</span></div>
         <h3 style="margin:2px 0 0">${esc(getProductName(p))}</h3>
       </div>
       <button type="button" class="ds-close" onclick="closeModal('#pdModal')">✕</button>
@@ -2211,19 +2327,19 @@ function renderProductModal() {
         <div class="price-wrap"><span class="price" style="font-size:1.35rem;color:var(--p)">${esc(fmt(finalVND))}</span>${(() => { const d = getAutoDeal(p.code, finalVND); return d.pct > 0 ? `<s class="price-old">${esc(fmt(d.orig))}</s><span class="off-tag">-${d.pct}%</span>` : ''; })()}</div>
         ${p.desc ? `<p class="mut" style="margin-top:4px">${esc(p.desc)}</p>` : ''}
         <div class="spec-grid">
-          <div class="spec-item"><small>Diện tích chiếu</small><b>${esc(meta.specs.coverage)}</b></div>
-          <div class="spec-item"><small>Góc xoay</small><b>${esc(meta.specs.rotation)}</b></div>
-          <div class="spec-item"><small>Nguồn điện</small><b>${esc(meta.specs.power)}</b></div>
-          <div class="spec-item"><small>Điều khiển & Hẹn giờ</small><b>${esc(meta.specs.timer)}</b></div>
+          <div class="spec-item"><small>${esc(X('specCoverage'))}</small><b>${esc(meta.specs.coverage)}</b></div>
+          <div class="spec-item"><small>${esc(X('specRotation'))}</small><b>${esc(meta.specs.rotation)}</b></div>
+          <div class="spec-item"><small>${esc(X('specPower'))}</small><b>${esc(meta.specs.power)}</b></div>
+          <div class="spec-item"><small>${esc(X('specCtrlTimer'))}</small><b>${esc(meta.specs.timer)}</b></div>
         </div>
       </div>
     </div>
-    <label style="font-weight:700;color:var(--ink)">Chọn phiên bản / phân loại:</label>
+    <label style="font-weight:700;color:var(--ink)">${esc(X('pickVariant'))}</label>
     <div class="var-list">
       ${meta.variants.map((v, i) => `
         <button type="button" class="var-opt ${i === modalVariantIdx ? 'active' : ''}" onclick="selectModalVariant(${i})">
           <span>${esc(v.name)}</span>
-          <span>${v.delta > 0 ? '+' + esc(fmt(v.delta)) : 'Mặc định'}</span>
+          <span>${v.delta > 0 ? '+' + esc(fmt(v.delta)) : X('defaultV')}</span>
         </button>
       `).join('')}
     </div>
@@ -2232,7 +2348,7 @@ function renderProductModal() {
     </button>
 
     <div class="rev-sec" id="pdReviews">
-      <h4 style="margin:0 0 8px">⭐ Đánh giá từ người mua (${revSum.avg}/5 · ${revSum.count} nhận xét)</h4>
+      <h4 style="margin:0 0 8px">${esc(X('buyerReviews', { a: revSum.avg, n: revSum.count }))}</h4>
       <div>
         ${revList.map(r => `
           <div class="rev-item">
@@ -2240,24 +2356,24 @@ function renderProductModal() {
               <strong>${esc(r.name)}</strong>
               <span class="rev-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span>
             </div>
-            <div style="margin:3px 0"><span class="rev-tag">${esc(r.variant)}</span> <small class="mut">· ${esc(r.date)}</small></div>
+            <div style="margin:3px 0"><span class="rev-tag">${esc(loc(r.variant))}</span> <small class="mut">· ${esc(r.date)}</small></div>
             <p style="margin:4px 0 0">${esc(r.text)}</p>
           </div>
         `).join('')}
       </div>
       <div class="rev-form">
-        <strong style="font-size:.9rem">✍️ Viết đánh giá của bạn</strong>
+        <strong style="font-size:.9rem">${esc(X('writeReview'))}</strong>
         <div class="star-picker">
           ${[1,2,3,4,5].map(n => `<button type="button" class="star-btn ${n <= draftStars ? 'on' : ''}" onclick="setDraftStars(${n})">${n}★</button>`).join('')}
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-          <input id="revName" placeholder="Tên của bạn (ví dụ: Lan Anh)">
+          <input id="revName" placeholder="${esc(X('revNamePh'))}">
           <select id="revVar">
             ${meta.variants.map(v => `<option value="${esc(v.name)}">${esc(v.name)}</option>`).join('')}
           </select>
         </div>
-        <textarea id="revText" rows="2" placeholder="Chia sẻ cảm nhận về độ sáng, góc chiếu, độ bền..."></textarea>
-        <button type="button" class="btn ghost" style="margin-top:8px;padding:8px 16px;min-height:38px;font-size:.86rem" onclick="submitProductReview('${esc(p.code || '')}')">Gửi đánh giá</button>
+        <textarea id="revText" rows="2" placeholder="${esc(X('revTextPh'))}"></textarea>
+        <button type="button" class="btn ghost" style="margin-top:8px;padding:8px 16px;min-height:38px;font-size:.86rem" onclick="submitProductReview('${esc(p.code || '')}')">${esc(X('sendReview'))}</button>
       </div>
     </div>`;
 }
@@ -2337,13 +2453,13 @@ function renderTrackModal() {
       <div class="track-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <div>
-            <span class="code">MÃ ĐƠN: ${esc(found.code)}</span>
-            <div style="font-size:.82rem;color:var(--mut)">Đặt lúc: ${esc(found.createdAt)}</div>
+            <span class="code">${esc(X('orderCode', { c: found.code }))}</span>
+            <div style="font-size:.82rem;color:var(--mut)">${esc(X('orderAt', { d: found.createdAt }))}</div>
           </div>
-          <button type="button" class="btn ghost" style="padding:6px 12px;min-height:34px;font-size:.8rem" onclick="advanceDemoOrderStep('${esc(found.code)}')">⏩ Mô phỏng bước tiếp theo</button>
+          <button type="button" class="btn ghost" style="padding:6px 12px;min-height:34px;font-size:.8rem" onclick="advanceDemoOrderStep('${esc(found.code)}')">${esc(X('simNext'))}</button>
         </div>
         <div class="track-steps">
-          ${TRACK_STEPS.map((s, i) => `
+          ${trackSteps().map((s, i) => `
             <div class="t-step ${i < st ? 'done' : ''} ${i === st ? 'cur' : ''}">
               <strong>${s.title}</strong>
               <span>${s.desc}</span>
@@ -2351,29 +2467,29 @@ function renderTrackModal() {
           `).join('')}
         </div>
         <div style="font-size:.88rem;line-height:1.6">
-          <div><b>Người nhận:</b> ${esc(found.name)} (${esc(found.phone)})</div>
-          <div><b>Địa chỉ:</b> ${esc(found.addr)}</div>
-          <div><b>Sản phẩm:</b> ${found.items.map(x => esc(x)).join('; ')}</div>
-          <div><b>Vận chuyển & Thanh toán:</b> ${esc(found.shipTxt)} · ${esc(found.payTxt)}</div>
-          ${found.voucher ? `<div><b>Mã ưu đãi đã dùng:</b> <span class="rev-tag">${esc(found.voucher)}</span></div>` : ''}
-          <div><b>Tổng thanh toán:</b> <span style="color:var(--p);font-weight:800">${esc(found.totalTxt)}</span></div>
+          <div><b>${esc(X('lRecipient'))}:</b> ${esc(found.name)} (${esc(found.phone)})</div>
+          <div><b>${esc(X('lAddress'))}:</b> ${esc(found.addr)}</div>
+          <div><b>${esc(X('lItems'))}:</b> ${found.items.map(x => esc(x)).join('; ')}</div>
+          <div><b>${esc(X('lShipPay'))}:</b> ${esc(found.shipTxt)} · ${esc(found.payTxt)}</div>
+          ${found.voucher ? `<div><b>${esc(X('lVoucherUsed'))}:</b> <span class="rev-tag">${esc(found.voucher)}</span></div>` : ''}
+          <div><b>${esc(X('lTotal'))}:</b> <span style="color:var(--p);font-weight:800">${esc(found.totalTxt)}</span></div>
         </div>
       </div>`;
   } else {
-    resultHtml = `<p class="mut" style="margin-top:12px">Không tìm thấy mã đơn <b>${esc(activeTrackCode)}</b>. Bạn có thể thử mã mẫu <b>DS888999</b> hoặc đặt đơn mới trong giỏ hàng.</p>`;
+    resultHtml = `<p class="mut" style="margin-top:12px">${X('trackNone', { c: esc(activeTrackCode) })}</p>`;
   }
 
   $('#trackContent').innerHTML = `
     <div class="ds-mhead">
-      <h3 style="margin:0">📦 Tra cứu trạng thái đơn hàng</h3>
+      <h3 style="margin:0">${esc(X('trackTitle'))}</h3>
       <button type="button" class="ds-close" onclick="closeModal('#trackModal')">✕</button>
     </div>
     <div class="voucher-row">
-      <input id="trackInput" value="${esc(activeTrackCode)}" placeholder="Nhập mã đơn (ví dụ: DS888999)">
-      <button type="button" class="btn" onclick="searchTrackOrder()">Tra cứu</button>
+      <input id="trackInput" value="${esc(activeTrackCode)}" placeholder="${esc(X('trackPh'))}">
+      <button type="button" class="btn" onclick="searchTrackOrder()">${esc(X('trackGo'))}</button>
     </div>
     <div class="recent-orders">
-      <span class="mut" style="font-size:.8rem;align-self:center">Đơn gần đây:</span>
+      <span class="mut" style="font-size:.8rem;align-self:center">${esc(X('trackRecent'))}</span>
       ${orders.slice(0, 5).map(o => `<button type="button" class="v-chip" onclick="openTrackModal('${esc(o.code)}')">${esc(o.code)}</button>`).join('')}
     </div>
     ${resultHtml}`;
@@ -2421,7 +2537,7 @@ renderGrid = function() {
     media.onclick = () => openProductModal(p.id);
 
     const isCmp = compareIds.includes(p.id);
-    const cmpBtn = el('button', 'cmp-check' + (isCmp ? ' active' : ''), isCmp ? '✓ Đã chọn' : '⚖️ So sánh');
+    const cmpBtn = el('button', 'cmp-check' + (isCmp ? ' active' : ''), isCmp ? '✓ ' + X('picked') : '⚖️ ' + X('compare'));
     cmpBtn.type = 'button';
     cmpBtn.onclick = e => { e.stopPropagation(); toggleCompare(p.id); };
     media.append(cmpBtn);
@@ -2436,11 +2552,11 @@ renderGrid = function() {
 
     const rev = getRatingSummary(p.code);
     const ratingEl = el('div', 'rating-line');
-    ratingEl.innerHTML = `★ ${rev.avg} <span>(${rev.count} đánh giá)</span>`;
+    ratingEl.innerHTML = `★ ${rev.avg} <span>(${esc(X('nReviews', { n: rev.count }))})</span>`;
     ratingEl.onclick = () => openProductModal(p.id, true);
 
     const acts = el('div', 'card-actions');
-    const detailBtn = el('button', 'btn ghost', 'Chi tiết');
+    const detailBtn = el('button', 'btn ghost', X('detail'));
     detailBtn.type = 'button';
     detailBtn.onclick = () => openProductModal(p.id);
 
@@ -2491,7 +2607,7 @@ renderCart = function() {
   // Kiểm tra lại điều kiện tối thiểu của mã giảm giá nếu khách giảm số lượng
   if (appliedVoucherCode && VOUCHERS[appliedVoucherCode] && subVND < VOUCHERS[appliedVoucherCode].minOrder) {
     const reqMin = VOUCHERS[appliedVoucherCode].minOrder;
-    voucherFeedback = { text: `Mã ${appliedVoucherCode} cần đơn tối thiểu ${fmt(reqMin)} (đã tạm gỡ).`, ok: false };
+    voucherFeedback = { text: X('vDropped', { c: appliedVoucherCode, m: fmt(reqMin) }), ok: false };
     appliedVoucherCode = '';
   }
 
@@ -2527,15 +2643,15 @@ renderCart = function() {
   // Khu vực nhập & chọn nhanh mã giảm giá (Voucher)
   const vBox = el('div', 'voucher-box');
   vBox.innerHTML = `
-    <div style="font-size:.88rem;font-weight:700;margin-bottom:6px">🎟️ Mã giảm giá / Voucher ưu đãi</div>
+    <div style="font-size:.88rem;font-weight:700;margin-bottom:6px">${esc(X('vTitle'))}</div>
     <div class="voucher-row">
-      <input id="vCodeInput" value="${esc(appliedVoucherCode)}" placeholder="Nhập mã (VD: DREAM10, DREAM15, FREESHIP)">
+      <input id="vCodeInput" value="${esc(appliedVoucherCode)}" placeholder="${esc(X('vInputPh'))}">
       ${appliedVoucherCode
-        ? `<button type="button" class="btn danger" style="min-height:42px;padding:8px 14px" onclick="removeVoucher()">Gỡ mã</button>`
-        : `<button type="button" class="btn" onclick="applyVoucherCode($('#vCodeInput').value)">Áp dụng</button>`}
+        ? `<button type="button" class="btn danger" style="min-height:42px;padding:8px 14px" onclick="removeVoucher()">${esc(X('vRemove'))}</button>`
+        : `<button type="button" class="btn" onclick="applyVoucherCode($('#vCodeInput').value)">${esc(X('vApply'))}</button>`}
     </div>
     <div class="v-chips">
-      ${Object.values(VOUCHERS).map(v => `<button type="button" class="v-chip" onclick="applyVoucherCode('${v.code}')">${v.code} · ${esc(v.label)}</button>`).join('')}
+      ${Object.values(VOUCHERS).map(v => `<button type="button" class="v-chip" onclick="applyVoucherCode('${v.code}')">${v.code} · ${esc(vLabel(v))}</button>`).join('')}
     </div>
     ${voucherFeedback.text ? `<div class="v-msg ${voucherFeedback.ok ? 'ok' : 'err'}">${esc(voucherFeedback.text)}</div>` : ''}`;
   box.append(vBox);
@@ -2548,7 +2664,7 @@ renderCart = function() {
 
   if (discVND > 0) {
     const rDisc = el('div', 'row sub');
-    rDisc.append(el('span', 'mut', `Ưu đãi voucher (${appliedVoucherCode})`), el('span', 'disc-val', '−' + fmt(discVND)));
+    rDisc.append(el('span', 'mut', X('vDiscLine', { c: appliedVoucherCode })), el('span', 'disc-val', '−' + fmt(discVND)));
     box.append(rDisc);
   }
 
@@ -2600,14 +2716,14 @@ $('#send').onclick = () => {
   );
   const ul = el('ul');
   itemLines.forEach(line => ul.append(el('li', null, line)));
-  const trackBtn = el('button', 'btn ghost', `📦 Theo dõi trạng thái đơn ${code}`);
+  const trackBtn = el('button', 'btn ghost', X('trackBtn', { c: code }));
   trackBtn.type = 'button';
   trackBtn.style.marginTop = '8px';
   trackBtn.onclick = () => openTrackModal(code);
 
   d.append(
     ul,
-    el('p', null, t('okSummary', { ship: shipLabel, shipFee: shipFeeTxt, pay: payLabel, total: fmt(totalVND) }) + (discVND > 0 ? ` · Đã giảm ${fmt(discVND)} (${usedVoucher})` : '')),
+    el('p', null, t('okSummary', { ship: shipLabel, shipFee: shipFeeTxt, pay: payLabel, total: fmt(totalVND) }) + (discVND > 0 ? ` · ${X('vSaved', { d: fmt(discVND), c: usedVoucher })}` : '')),
     trackBtn,
     el('p', 'mut', t('demoNote'))
   );
@@ -2686,15 +2802,15 @@ function renderBestDeal() {
   box.innerHTML = `
     ${thumb}
     <div class="bd-info">
-      <span class="best-tag">🔥 Ưu đãi tốt nhất lúc này</span>
+      <span class="best-tag">🔥 ${esc(X('bestTag'))}</span>
       <b>${esc(name)}</b>
-      <div class="bd-line">Giảm <b style="display:inline;color:#e11d48">${d.pct}%</b> · Chỉ <b style="display:inline">${esc(fmt(p.price))}</b> <s>${esc(fmt(d.orig))}</s> · Tiết kiệm ${esc(fmt(d.saved))} · ★ ${d.avg} (${d.count})</div>
+      <div class="bd-line">${esc(X('off'))} <b style="display:inline;color:#e11d48">${d.pct}%</b> · ${esc(X('only'))} <b style="display:inline">${esc(fmt(p.price))}</b> <s>${esc(fmt(d.orig))}</s> · ${esc(X('save'))} ${esc(fmt(d.saved))} · ★ ${d.avg} (${d.count})</div>
     </div>
-    <button type="button" class="btn" id="bdAdd">Thêm vào giỏ</button>`;
+    <button type="button" class="btn" id="bdAdd">${esc(t('add'))}</button>`;
   $('#bdAdd').onclick = () => {
     chg(makeCartKey(p.id, 0), 1);
     $('#bdAdd').textContent = t('added');
-    setTimeout(() => { const x = $('#bdAdd'); if (x) x.textContent = 'Thêm vào giỏ'; }, 700);
+    setTimeout(() => { const x = $('#bdAdd'); if (x) x.textContent = t('add'); }, 700);
   };
 }
 
@@ -2734,13 +2850,13 @@ function injectBestVoucher() {
   const w = el('div', 'best-voucher');
   let html = '';
   if (best && appliedVoucherCode === best.code) {
-    html = `✅ Bạn đang dùng ưu đãi tốt nhất cho đơn này: <b>${esc(best.code)}</b> (tiết kiệm ${esc(fmt(best.sv))})`;
+    html = X('bestVOk', { c: esc(best.code), s: esc(fmt(best.sv)) });
   } else if (best) {
-    html = `💡 Gợi ý ưu đãi tốt nhất cho đơn này: <b>${esc(best.code)}</b> · tiết kiệm <b>${esc(fmt(best.sv))}</b><br><button type="button" class="btn" onclick="applyVoucherCode('${best.code}')">Dùng mã ${esc(best.code)}</button>`;
+    html = X('bestVSug', { c: esc(best.code), s: esc(fmt(best.sv)) }) + `<br><button type="button" class="btn" onclick="applyVoucherCode('${best.code}')">${esc(X('bestVUse', { c: best.code }))}</button>`;
   } else {
-    html = '💡 Đơn hiện tại chưa đủ điều kiện dùng mã nào.';
+    html = X('bestVNone');
   }
-  if (next) html += `<small>Mua thêm ${esc(fmt(next.gap))} để dùng mã ${esc(next.code)}, tiết kiệm ${esc(fmt(next.sv))}.</small>`;
+  if (next) html += `<small>${esc(X('bestVNext', { g: fmt(next.gap), c: next.code, s: fmt(next.sv) }))}</small>`;
   w.innerHTML = html;
   vb.parentNode.insertBefore(w, vb);
 }
